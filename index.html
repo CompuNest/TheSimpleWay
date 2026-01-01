@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>No-Code Website Builder Pro</title>
+
+<style>
+:root {
+  --bg: #f9fafb;
+  --panel: #ffffff;
+  --border: #e5e7eb;
+  --primary: #2563eb;
+  --whatsapp: #25D366;
+  --text: #111827;
+  --muted: #6b7280;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* Sidebar */
+.panel {
+  background: var(--panel);
+  padding: 20px;
+  overflow-y: auto;
+  border-right: 1px solid var(--border);
+}
+
+.card {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  margin-bottom: 14px;
+  background: #fff;
+}
+
+.card h2 {
+  margin: 0 0 10px;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  color: var(--muted);
+}
+
+label {
+  font-size: 13px;
+  font-weight: 600;
+  display: block;
+  margin-bottom: 4px;
+}
+
+input, select, button {
+  width: 100%;
+  padding: 10px;
+  font-size: 14px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  margin-bottom: 6px;
+}
+
+button {
+  background: var(--primary);
+  color: #fff;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+}
+
+button.secondary {
+  background: #e5e7eb;
+  color: var(--text);
+}
+
+/* Preview */
+.preview-wrapper {
+  background: #e5e7eb;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.preview-frame {
+  background: #fff;
+  height: 95%;
+  width: 95%;
+  max-width: 1200px;
+  border-radius: 16px;
+  box-shadow: 0 20px 50px rgba(0,0,0,.15);
+  overflow: hidden;
+}
+
+iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  transition: width .3s;
+}
+</style>
+</head>
+
+<body>
+
+<div class="panel">
+
+  <div class="card">
+    <h2>User</h2>
+    <input id="username" placeholder="Username" />
+    <button onclick="login()">Login / Create</button>
+  </div>
+
+  <div class="card">
+    <h2>Pages</h2>
+    <select id="page">
+      <option value="home">Home</option>
+      <option value="about">About</option>
+      <option value="contact">Contact</option>
+    </select>
+  </div>
+
+  <div class="card">
+    <h2>Theme</h2>
+    <label>Background</label>
+    <select id="bg">
+      <option value="#ffffff">White</option>
+      <option value="#f9fafb">Light Gray</option>
+      <option value="#111827">Dark</option>
+    </select>
+
+    <label>Font</label>
+    <select id="font">
+      <option value="system-ui, sans-serif">System</option>
+      <option value="Georgia, serif">Georgia</option>
+      <option value="Courier New, monospace">Courier</option>
+    </select>
+  </div>
+
+  <div class="card">
+    <h2>Sections</h2>
+    <button onclick="addSection('hero')">Add Hero</button>
+    <button onclick="addSection('text')" class="secondary">Add Text</button>
+    <button onclick="addSection('image')" class="secondary">Add Image</button>
+  </div>
+
+  <!-- NEW: WhatsApp Orders -->
+  <div class="card">
+    <h2>WhatsApp Orders</h2>
+    <label>WhatsApp Number</label>
+    <input id="whatsapp" placeholder="e.g. 27821234567" />
+  </div>
+
+  <div class="card">
+    <h2>Preview</h2>
+    <select id="mode">
+      <option value="desktop">Desktop</option>
+      <option value="mobile">Mobile</option>
+    </select>
+  </div>
+
+  <div class="card">
+    <h2>Project</h2>
+    <button onclick="saveProject()">Save</button>
+    <button onclick="loadProject()" class="secondary">Load</button>
+    <button onclick="exportSite()" class="secondary">Export HTML</button>
+  </div>
+
+</div>
+
+<div class="preview-wrapper">
+  <div class="preview-frame">
+    <iframe id="preview"></iframe>
+  </div>
+</div>
+
+<script>
+const state = {
+  user: null,
+  bg: '#ffffff',
+  font: 'system-ui, sans-serif',
+  page: 'home',
+  whatsapp: '',
+  pages: { home: [], about: [], contact: [] }
+};
+
+function login() {
+  if (!username.value.trim()) return alert('Enter username');
+  state.user = username.value;
+  loadProject();
+  alert('Logged in as ' + state.user);
+}
+
+function addSection(type) {
+  state.pages[state.page].push({ type, content: type.toUpperCase() + ' section' });
+  updatePreview();
+}
+
+function renderSections(sections) {
+  return sections.map(s => {
+    if (s.type === 'hero') return `<section><h1>${s.content}</h1></section>`;
+    if (s.type === 'image') return `<section><img src="https://placehold.co/800x400" style="max-width:100%"></section>`;
+    return `<section><p>${s.content}</p></section>`;
+  }).join('');
+}
+
+function updatePreview() {
+  preview.style.width = mode.value === 'mobile' ? '375px' : '100%';
+
+  const whatsappButton = state.whatsapp
+    ? `<a href="https://wa.me/${state.whatsapp}?text=Hello%20I%20would%20like%20to%20place%20an%20order"
+        target="_blank"
+        style="display:inline-block;margin-top:40px;
+        padding:14px 22px;background:#25D366;color:white;
+        text-decoration:none;border-radius:8px;font-weight:600;">
+        Order via WhatsApp
+      </a>`
+    : '';
+
+  preview.srcdoc = `
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+body{margin:0;font-family:${font.value};background:${bg.value};padding:40px}
+section{margin-bottom:40px}
+nav{margin-bottom:40px}
+</style>
+</head>
+<body>
+<nav>Home · About · Contact</nav>
+${renderSections(state.pages[state.page])}
+${whatsappButton}
+</body>
+</html>`;
+}
+
+function saveProject() {
+  if (!state.user) return alert('Login first');
+  localStorage.setItem('builder_' + state.user, JSON.stringify(state));
+  alert('Saved');
+}
+
+function loadProject() {
+  if (!state.user) return;
+  const data = localStorage.getItem('builder_' + state.user);
+  if (data) Object.assign(state, JSON.parse(data));
+  whatsapp.value = state.whatsapp || '';
+  updatePreview();
+}
+
+function exportSite() {
+  const blob = new Blob([preview.srcdoc], { type: 'text/html' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'website.html';
+  a.click();
+}
+
+bg.onchange = e => { state.bg = e.target.value; updatePreview(); };
+font.onchange = e => { state.font = e.target.value; updatePreview(); };
+page.onchange = e => { state.page = e.target.value; updatePreview(); };
+mode.onchange = updatePreview;
+whatsapp.oninput = e => {
+  state.whatsapp = e.target.value.replace(/\D/g, '');
+  updatePreview();
+};
+
+updatePreview();
+</script>
+</body>
+</html>
+
